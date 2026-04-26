@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tänk som algoritmen – interaktivt inslag</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#121c31;
+      --panel2:#182643;
+      --text:#eef4ff;
+      --muted:#b8c7e6;
+      --accent:#6cc3ff;
+      --warn:#ffd166;
+      --bad:#ff7b7b;
+      --good:#7df0c8;
+      --border:#2d3d64;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(180deg,#08101d 0%, #0d1730 100%);
+      color:var(--text);
+    }
+    .wrap{max-width:1120px;margin:0 auto;padding:28px 22px 40px;}
+    .top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:22px;}
+    .title h1{margin:0 0 8px;font-size:36px;line-height:1.05}
+    .title p{margin:0;color:var(--muted);font-size:17px;max-width:760px}
+    .scorebox{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:16px;padding:14px 18px;min-width:180px;}
+    .scorebox .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    .scorebox .score{font-size:34px;font-weight:700;margin-top:4px}
+    .card{background:rgba(18,28,49,.92);border:1px solid var(--border);border-radius:22px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.25);}
+    .hero{min-height:620px;display:flex;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at top right, rgba(108,195,255,.10), transparent 35%),radial-gradient(circle at bottom left, rgba(125,240,200,.08), transparent 35%),rgba(18,28,49,.92);}
+    .hero-inner{max-width:820px}
+    .hero h2{font-size:46px;margin:0 0 12px}
+    .hero p{font-size:19px;color:var(--muted);line-height:1.6;margin:0 auto 22px;max-width:720px}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}
+    .step{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:18px;padding:18px}
+    .step .num{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--panel2);border:1px solid var(--border);font-weight:700;margin-bottom:12px}
+    .step h3{margin:0 0 8px;font-size:20px}
+    .step p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+    .meta{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px;}
+    .meta h2{margin:0;font-size:30px}
+    .meta p{margin:6px 0 0;color:var(--muted)}
+    .tagrow{display:flex;gap:10px;flex-wrap:wrap}
+    .tag{padding:8px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--border);font-size:14px;color:#eaf2ff}
+    .layout{display:grid;grid-template-columns:1.2fr .9fr;gap:20px;align-items:stretch}
+    .panel{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:18px;padding:18px}
+    .panel h3{margin:0 0 12px;font-size:18px;color:#fff}
+    .chartbox{height:320px;display:flex;align-items:center;justify-content:center}
+    svg{width:100%;height:100%}
+    .gridline{stroke:#294061;stroke-width:1}
+    .axislabel{fill:#90a4c4;font-size:12px}
+    .line{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+    .fill{fill:rgba(108,195,255,.12)}
+    .indicators{display:grid;gap:12px}
+    .ind{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--panel2);border:1px solid var(--border);border-radius:14px}
+    .ind .name{font-weight:700}
+    .level{padding:6px 10px;border-radius:999px;font-size:13px;font-weight:700;min-width:92px;text-align:center}
+    .positive,.strong,.normal,.low{background:rgba(125,240,200,.15);color:var(--good);border:1px solid rgba(125,240,200,.35)}
+    .neutral,.lagom{background:rgba(255,209,102,.14);color:var(--warn);border:1px solid rgba(255,209,102,.35)}
+    .negative,.weak,.high{background:rgba(255,123,123,.14);color:var(--bad);border:1px solid rgba(255,123,123,.35)}
+    .question{margin-top:18px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:16px;padding:18px;}
+    .question h3{margin:0 0 8px;font-size:24px}
+    .question p{margin:0;color:var(--muted)}
+    .buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+    button{border:none;border-radius:16px;padding:16px 12px;font-size:18px;font-weight:700;cursor:pointer;background:linear-gradient(180deg,#1e3359,#162544);color:#fff;border:1px solid #36507d;transition:transform .15s ease, filter .15s ease, border-color .15s ease;}
+    button:hover{transform:translateY(-1px);filter:brightness(1.05)}
+    button:disabled{opacity:.6;cursor:default;transform:none}
+    .cta{padding:18px 26px;font-size:21px;background:linear-gradient(180deg,#2f568f,#203a63)}
+    .feedback{display:none;margin-top:18px;padding:16px 18px;border-radius:16px;border:1px solid var(--border);background:rgba(255,255,255,.04)}
+    .feedback.show{display:block}
+    .feedback.good{border-color:rgba(125,240,200,.35);background:rgba(125,240,200,.08)}
+    .feedback.bad{border-color:rgba(255,123,123,.35);background:rgba(255,123,123,.08)}
+    .feedback h4{margin:0 0 8px;font-size:22px}
+    .feedback p{margin:0 0 8px;color:#eef4ff}
+    .feedback ul{margin:8px 0 0 18px;color:var(--muted)}
+    .footer{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+    .small{color:var(--muted);font-size:14px}
+    .next{display:none;background:linear-gradient(180deg,#2b4f85,#1f3a64)}
+    .next.show{display:inline-block}
+    .intro{margin-top:14px;color:var(--muted);font-size:15px}
+    .hidden{display:none !important}
+    .done{display:none;text-align:center;padding:36px 10px}
+    .done.show{display:block}
+    .done h2{font-size:36px;margin:0 0 10px}
+    .done p{color:var(--muted);font-size:18px;max-width:760px;margin:0 auto 14px;line-height:1.6}
+    .pill{display:inline-block;background:var(--panel2);border:1px solid var(--border);padding:10px 14px;border-radius:999px;margin:6px;color:#fff}
+    @media (max-width: 900px){
+      .layout{grid-template-columns:1fr}
+      .buttons{grid-template-columns:1fr}
+      .steps{grid-template-columns:1fr}
+      .title h1{font-size:30px}
+      .meta h2{font-size:26px}
+      .hero h2{font-size:36px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="title">
+        <h1>Tänk som algoritmen</h1>
+        <p>Ett interaktivt inslag baserat på studien om algoritmisk aktiehandel för privatpersoner.</p>
+      </div>
+      <div class="scorebox">
+        <div class="label">Poäng</div>
+        <div class="score"><span id="score">0</span> / <span id="total">12</span></div>
+      </div>
+    </div>
+
+    <div id="startScreen" class="card hero">
+      <div class="hero-inner">
+        <h2>Interaktivt moment</h2>
+        <p>
+          I detta moment visas förenklade exempel från undersökningen.
+          Uppgiften är att avgöra vilket beslut som bäst stämmer överens med hur algoritmen arbetade.
+        </p>
+        <div class="steps">
+          <div class="step">
+            <div class="num">1</div>
+            <h3>Studera trenden</h3>
+            <p>Grafen visar historiken fram till den dag då beslutet skulle fattas.</p>
+          </div>
+          <div class="step">
+            <div class="num">2</div>
+            <h3>Läs signalerna</h3>
+            <p>EMA, RSI, ATR och marknadsregim visas med förenklade nivåer.</p>
+          </div>
+          <div class="step">
+            <div class="num">3</div>
+            <h3>Välj beslut</h3>
+            <p>Välj om algoritmen sannolikt hade köpt, avvaktat eller sålt/inte köpt.</p>
+          </div>
+        </div>
+        <button id="startBtn" class="cta">Starta</button>
+      </div>
+    </div>
+
+    <div id="game" class="card hidden">
+      <div class="meta">
+        <div>
+          <h2 id="roundTitle">Runda 1</h2>
+          <p id="roundSub"></p>
+        </div>
+        <div class="tagrow">
+          <div class="tag" id="stockTag"></div>
+        </div>
+      </div>
+
+      <div class="layout">
+        <div class="panel">
+          <h3>Förenklad pristrend</h3>
+          <div class="chartbox">
+            <svg id="chart" viewBox="0 0 560 320" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="small">Grafen visar utvecklingen fram till beslutsdagen, inte resultatet efter beslutet.</div>
+        </div>
+
+        <div class="panel">
+          <h3>Signaler</h3>
+          <div class="indicators" id="indicators"></div>
+          <div class="intro">Nivåerna är förenklade för att beslutet ska bli tydligt och lätt att följa.</div>
+        </div>
+      </div>
+
+      <div class="question">
+        <h3>Vilket beslut passar bäst?</h3>
+        <p>Välj det alternativ som bäst stämmer överens med hur algoritmen i studien arbetade.</p>
+        <div class="buttons">
+          <button data-choice="buy">KÖP</button>
+          <button data-choice="wait">AVVAKTA</button>
+          <button data-choice="sell">SÄLJ / KÖP INTE</button>
+        </div>
+      </div>
+
+      <div id="feedback" class="feedback">
+        <h4 id="feedbackTitle"></h4>
+        <p id="feedbackText"></p>
+        <ul id="whyList"></ul>
+      </div>
+
+      <div class="footer">
+        <button id="nextBtn" class="next">Nästa</button>
+      </div>
+    </div>
+
+    <div id="done" class="card done">
+      <h2>Avslutat</h2>
+      <p>Aktiviteten visar hur en regelstyrd modell kan fatta beslut utifrån tekniska indikatorer, men också att sådana beslut bygger på förenklingar.</p>
+      <div class="pill">AstraZeneca → köp</div>
+      <div class="pill">Sandvik → sälj / köp inte</div>
+      <div class="pill">Telia → avvakta</div>
+      <div class="pill">Handelsbanken → avvakta</div>
+      <div class="pill">Volvo → köp</div>
+      <div class="pill">Essity → sälj / köp inte</div>
+      <div class="pill">SKF → köp</div>
+      <div class="pill">H&M → sälj / köp inte</div>
+      <div class="pill">Ericsson → avvakta</div>
+      <div class="pill">Investor → köp</div>
+      <div class="pill">Swedbank → avvakta</div>
+      <div class="pill">SAAB → sälj / köp inte</div>
+      <p style="margin-top:18px">Resultat: <b><span id="finalScore">0</span> av 12 rätt</b></p>
+      <button onclick="location.reload()" style="margin-top:10px">Starta om</button>
+    </div>
+  </div>
+
+  <script>
+    const rounds = [
+      {
+        round:1,
+        stock:'AstraZeneca (AZN.ST)',
+        date:'Beslutsdag i studien: 13 nov 2025',
+        trend:[12,14,16,18,21,24,28],
+        signals:[['EMA','positive'],['RSI','strong'],['ATR','lagom'],['Marknadsregim','normal']],
+        answer:'buy',
+        feedback:'Rätt svar: KÖP',
+        text:'AstraZeneca blev studiens bästa affär. Vid beslutsdagen pekade flera signaler i samma riktning.',
+        why:['Tydlig uppåtgående historik','EMA är positiv','RSI är stark','ATR är lagom och marknadsregimen är normal']
+      },
+      {
+        round:2,
+        stock:'Sandvik (SAND.ST)',
+        date:'Beslutsdag i studien: 18 nov 2025',
+        trend:[26,25.5,24.8,24,23.2,22.7,22],
+        signals:[['EMA','negative'],['RSI','weak'],['ATR','lagom'],['Marknadsregim','normal']],
+        answer:'sell',
+        feedback:'Rätt svar: SÄLJ / KÖP INTE',
+        text:'Sandvik blev studiens svagaste affär. Signalerna visar ett tydligt svagare läge.',
+        why:['Nedåtgående historik','EMA är negativ','RSI är svag','Ett sådant läge bör modellen undvika eller lämna']
+      },
+      {
+        round:3,
+        stock:'Telia (TELIA.ST)',
+        date:'Beslutsdag i studien: 4 nov 2025',
+        trend:[18,18.2,18.15,18.3,18.25,18.35,18.4],
+        signals:[['EMA','neutral'],['RSI','neutral'],['ATR','low'],['Marknadsregim','normal']],
+        answer:'wait',
+        feedback:'Rätt svar: AVVAKTA',
+        text:'Telia rörde sig relativt lite. Signalerna var inte tillräckligt starka för ett tydligt köp.',
+        why:['Historiken är nästan sidledes','EMA är neutral','RSI är neutral','ATR är låg, vilket betyder svag prisrörelse']
+      },
+      {
+        round:4,
+        stock:'Handelsbanken A (SHB-A.ST)',
+        date:'Beslutsdag i studien: 21 nov 2025',
+        trend:[16,15.7,15.5,15.8,16.1,16.25,16.2],
+        signals:[['EMA','neutral'],['RSI','strong'],['ATR','lagom'],['Marknadsregim','weak']],
+        answer:'wait',
+        feedback:'Rätt svar: AVVAKTA',
+        text:'Aktien visar viss återhämtning, men marknaden som helhet bedöms vara svag. Då blev algoritmen mer försiktig.',
+        why:['Aktien ser relativt stabil ut','RSI är stark','Marknadsregimen är svag','I svag marknad skärptes köpvillkoren']
+      },
+      {
+        round:5,
+        stock:'Volvo B (VOLV-B.ST)',
+        date:'Beslutsdag i studien: 24 nov 2025',
+        trend:[14,14.5,15.1,15.8,16.4,17,17.5],
+        signals:[['EMA','positive'],['RSI','neutral'],['ATR','lagom'],['Marknadsregim','normal']],
+        answer:'buy',
+        feedback:'Rätt svar: KÖP',
+        text:'Volvo gav en mindre vinst i studien. Kombinationen av positiv trend och rimlig risk talar för köp.',
+        why:['Historiken visar en stadig uppgång','EMA är positiv','ATR är lagom','Marknadsregimen är normal']
+      },
+      {
+        round:6,
+        stock:'Essity B (ESSITY-B.ST)',
+        date:'Beslutsdag i studien: 18 nov 2025',
+        trend:[24,24.4,24.1,23.9,23.7,23.4,23.2],
+        signals:[['EMA','negative'],['RSI','neutral'],['ATR','lagom'],['Marknadsregim','normal']],
+        answer:'sell',
+        feedback:'Rätt svar: SÄLJ / KÖP INTE',
+        text:'Essity slutade på minus i studien. Historiken tappade styrka och det fanns ingen tydlig köpsignal.',
+        why:['Historiken försvagas över tid','EMA är negativ','RSI är inte tillräckligt stark','Det saknas en tydlig köpsignal']
+      },
+      {
+        round:7,
+        stock:'SKF B (SKF-B.ST)',
+        date:'Beslutsdag i studien: 3 nov 2025',
+        trend:[11,11.8,12.6,13.8,15.2,16.4,17.8],
+        signals:[['EMA','positive'],['RSI','strong'],['ATR','lagom'],['Marknadsregim','normal']],
+        answer:'buy',
+        feedback:'Rätt svar: KÖP',
+        text:'SKF utvecklades starkt i början av perioden och blev en av de tydligare vinstaffärerna i studien.',
+        why:['Historiken visar tydlig uppgång','EMA är positiv','RSI är stark','Risknivån är fortfarande rimlig']
+      },
+      {
+        round:8,
+        stock:'H&M B (HM-B.ST)',
+        date:'Beslutsdag i studien: 19 nov 2025',
+        trend:[19.5,19.2,18.9,18.5,18.1,17.6,17.2],
+        signals:[['EMA','negative'],['RSI','weak'],['ATR','lagom'],['Marknadsregim','normal']],
+        answer:'sell',
+        feedback:'Rätt svar: SÄLJ / KÖP INTE',
+        text:'H&M blev en förlustaffär i studien. Utvecklingen försvagades över flera dagar i rad.',
+        why:['Historiken pekar nedåt','EMA är negativ','RSI är svag','Det finns ingen tydlig köpsignal']
+      },
+      {
+        round:9,
+        stock:'Ericsson B (ERIC-B.ST)',
+        date:'Beslutsdag i studien: 11 nov 2025',
+        trend:[15.1,14.95,14.9,14.98,15.02,14.97,15.0],
+        signals:[['EMA','neutral'],['RSI','neutral'],['ATR','lagom'],['Marknadsregim','normal']],
+        answer:'wait',
+        feedback:'Rätt svar: AVVAKTA',
+        text:'Ericsson rör sig utan någon tydlig riktning. Signalerna är blandade och ger inte stöd för ett klart köp eller sälj.',
+        why:['Historiken är ganska sidledes','EMA är neutral','RSI är neutral','Det saknas en tydlig signal åt något håll']
+      },
+      {
+        round:10,
+        stock:'Investor B (INVE-B.ST)',
+        date:'Beslutsdag i studien: 24 nov 2025',
+        trend:[12.7,12.9,13.0,13.15,13.3,13.45,13.6],
+        signals:[['EMA','positive'],['RSI','strong'],['ATR','lagom'],['Marknadsregim','normal']],
+        answer:'buy',
+        feedback:'Rätt svar: KÖP',
+        text:'Investor visar en stabil uppgång och flera signaler pekar i samma riktning. Det gör köp till det mest rimliga beslutet.',
+        why:['Historiken pekar uppåt','EMA är positiv','RSI är stark','ATR är lagom och marknadsregimen är normal']
+      },
+      {
+        round:11,
+        stock:'Swedbank A (SWED-A.ST)',
+        date:'Beslutsdag i studien: 27 nov 2025',
+        trend:[13.4,13.2,13.35,13.25,13.4,13.38,13.5],
+        signals:[['EMA','neutral'],['RSI','neutral'],['ATR','lagom'],['Marknadsregim','normal']],
+        answer:'wait',
+        feedback:'Rätt svar: AVVAKTA',
+        text:'Swedbank rör sig åt olika håll utan att ge en riktigt tydlig riktning. Läget är därför mer avvaktande än köpstarkt.',
+        why:['Historiken är blandad','EMA är neutral','RSI är neutral','Det saknas en tydlig köpsignal']
+      },
+      {
+        round:12,
+        stock:'SAAB B (SAAB-B.ST)',
+        date:'Beslutsdag i studien: 20 nov 2025',
+        trend:[17.8,17.6,17.2,16.8,16.5,16.1,15.7],
+        signals:[['EMA','negative'],['RSI','weak'],['ATR','high'],['Marknadsregim','normal']],
+        answer:'sell',
+        feedback:'Rätt svar: SÄLJ / KÖP INTE',
+        text:'SAAB slutade på minus i studien. Här kombineras svag trend med högre risknivå.',
+        why:['Historiken pekar tydligt nedåt','EMA är negativ','RSI är svag','ATR är hög, vilket ökar risken ytterligare']
+      }
+    ];
+
+    let index=0, score=0;
+    const labels={positive:'Positiv',neutral:'Neutral',negative:'Negativ',strong:'Stark',weak:'Svag',low:'Låg',lagom:'Lagom',high:'Hög',normal:'Normal'};
+    const classes={positive:'positive',neutral:'neutral',negative:'negative',strong:'strong',weak:'weak',low:'low',lagom:'lagom',high:'high',normal:'normal'};
+
+    const totalEl=document.getElementById('total'), scoreEl=document.getElementById('score');
+    totalEl.textContent=rounds.length;
+
+    const startScreen=document.getElementById('startScreen'),
+          startBtn=document.getElementById('startBtn'),
+          game=document.getElementById('game'),
+          done=document.getElementById('done'),
+          finalScore=document.getElementById('finalScore');
+
+    const roundTitle=document.getElementById('roundTitle'),
+          roundSub=document.getElementById('roundSub'),
+          stockTag=document.getElementById('stockTag'),
+          indicatorsBox=document.getElementById('indicators'),
+          chart=document.getElementById('chart'),
+          feedback=document.getElementById('feedback'),
+          feedbackTitle=document.getElementById('feedbackTitle'),
+          feedbackText=document.getElementById('feedbackText'),
+          whyList=document.getElementById('whyList'),
+          nextBtn=document.getElementById('nextBtn'),
+          buttons=Array.from(document.querySelectorAll('[data-choice]'));
+
+    function renderChart(values){
+      const W=560,H=320,p=34;
+      chart.innerHTML='';
+      const min=Math.min(...values), max=Math.max(...values), xStep=(W-p*2)/(values.length-1);
+      const scaleY=v=>H-p-((v-min)/((max-min)||1))*(H-p*2);
+
+      for(let i=0;i<4;i++){
+        const y=p+(i*(H-p*2)/3);
+        const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+        line.setAttribute('x1',p); line.setAttribute('x2',W-p);
+        line.setAttribute('y1',y); line.setAttribute('y2',y);
+        line.setAttribute('class','gridline');
+        chart.appendChild(line);
+      }
+
+      const pts=values.map((v,i)=>`${p+i*xStep},${scaleY(v)}`).join(' ');
+      const poly=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+      poly.setAttribute('points',`${p},${H-p} ${pts} ${W-p},${H-p}`);
+      poly.setAttribute('class','fill');
+      chart.appendChild(poly);
+
+      const path=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+      path.setAttribute('points',pts);
+      path.setAttribute('class','line');
+      chart.appendChild(path);
+
+      [
+        ['Historik',p,H-10,'start'],
+        ['Beslutsdag',W-p,H-10,'end']
+      ].forEach(([txt,x,y,anch])=>{
+        const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+        t.setAttribute('x',x); t.setAttribute('y',y);
+        t.setAttribute('text-anchor',anch);
+        t.setAttribute('class','axislabel');
+        t.textContent=txt;
+        chart.appendChild(t);
+      });
+    }
+
+    function renderRound(){
+      const r=rounds[index];
+      roundTitle.textContent=`Runda ${r.round}`;
+      roundSub.textContent=r.date;
+      stockTag.textContent=r.stock;
+      renderChart(r.trend);
+
+      indicatorsBox.innerHTML='';
+      r.signals.forEach(([name,level])=>{
+        const el=document.createElement('div');
+        el.className='ind';
+        el.innerHTML=`<div class="name">${name}</div><div class="level ${classes[level]}">${labels[level]}</div>`;
+        indicatorsBox.appendChild(el);
+      });
+
+      feedback.className='feedback';
+      feedbackTitle.textContent='';
+      feedbackText.textContent='';
+      whyList.innerHTML='';
+      nextBtn.classList.remove('show');
+      buttons.forEach(b=>{b.disabled=false;b.style.outline='none';});
+    }
+
+    startBtn.addEventListener('click',()=>{
+      startScreen.classList.add('hidden');
+      game.classList.remove('hidden');
+      renderRound();
+    });
+
+    buttons.forEach(btn=>btn.addEventListener('click',()=>{
+      const r=rounds[index], choice=btn.dataset.choice, correct=choice===r.answer;
+      if(correct) score++;
+      scoreEl.textContent=score;
+      feedback.className='feedback show '+(correct?'good':'bad');
+      feedbackTitle.textContent=correct?`Rätt! ${r.feedback}`:`Inte riktigt – ${r.feedback}`;
+      feedbackText.textContent=r.text;
+      whyList.innerHTML=r.why.map(item=>`<li>${item}</li>`).join('');
+      buttons.forEach(b=>{
+        b.disabled=true;
+        if(b.dataset.choice===r.answer){
+          b.style.outline='3px solid rgba(125,240,200,.7)';
+        }else if(b===btn&&!correct){
+          b.style.outline='3px solid rgba(255,123,123,.7)';
+        }
+      });
+      nextBtn.classList.add('show');
+    }));
+
+    nextBtn.addEventListener('click',()=>{
+      index++;
+      if(index>=rounds.length){
+        game.classList.add('hidden');
+        done.classList.add('show');
+        finalScore.textContent=score;
+      } else {
+        renderRound();
+      }
+    });
+  </script>
+</body>
+</html>
